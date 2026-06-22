@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WH QUESTIONS</title>
+
+    <style>
+      body {
+        background-image: url("assets/background.png");
+        background-size: cover;
+        background-position: center;
+        background-color: #002b36;
+        color: #eee8d5;
+        font-family: "Comic Sans MS", "Comic Sans", cursive;
+        text-align: center;
+        margin: 0;
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .page {
+        background: rgba(0, 43, 54, 0.9);
+        padding: 30px;
+        border: 4px solid #586e75;
+        width: 90%;
+        max-width: 800px;
+      }
+      .hidden {
+        display: none !important;
+      }
+
+      #japanese-text {
+        font-size: 30px;
+        color: #b58900;
+        margin-bottom: 5px;
+        font-weight: bold;
+      }
+      #question-text {
+        font-size: 50px;
+        line-height: 1.1;
+        margin: 10px 0;
+        color: #fff;
+      }
+      #score-board {
+        font-size: 1.5rem;
+        color: #b58900;
+        margin-bottom: 10px;
+        font-weight: bold;
+      }
+
+      .tnt-timer {
+        background-image: url("assets/tnt.png");
+        background-size: contain;
+        background-repeat: no-repeat;
+        background-position: center;
+        background-color: transparent;
+        color: white;
+        font-weight: bold;
+        width: 150px;
+        height: 80px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px auto;
+        font-size: 2rem;
+      }
+
+      .chest-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-top: 20px;
+        justify-items: center;
+      }
+      .chest-btn {
+        width: 120px;
+        height: 120px;
+        background-size: contain;
+        background-repeat: no-repeat;
+        border: none;
+        cursor: pointer;
+        background-color: transparent;
+      }
+
+      button {
+        background: #268bd2;
+        color: white;
+        padding: 15px 30px;
+        border: none;
+        cursor: pointer;
+        margin-top: 10px;
+        font-size: 1.2rem;
+        font-family: "Comic Sans MS", "Comic Sans", cursive;
+      }
+      .btn-quit {
+        background: #dc322f;
+        margin-top: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="page-start" class="page">
+      <h1 style="font-size: 60px">WH QUESTIONS <br />疑問形</h1>
+      <button onclick="showPage('page-rules')">HOW TO PLAY</button><br />
+      <button
+        onclick="
+          initGame('normal', 20);
+          showPage('page-quiz');
+        "
+      >
+        PLAY</button
+      ><br />
+      <button
+        style="background: #859900"
+        onclick="
+          initGame('extra', 20);
+          showPage('page-quiz');
+        "
+      >
+        EXTRA CHALLENGE
+      </button>
+    </div>
+
+    <div id="page-rules" class="page hidden">
+      <h2>RULES</h2>
+      <p>
+        Answer correctly to open a chest! <br />正しく答えて、宝箱を開けよう！
+      </p>
+      <button onclick="showPage('page-start')">BACK</button>
+    </div>
+
+    <div id="page-quiz" class="page hidden">
+      <div id="score-board">
+        Question: <span id="q-current">1</span> / <span id="q-total">20</span>
+      </div>
+      <div class="tnt-timer"><span id="timer-val">60</span></div>
+      <div id="japanese-text"></div>
+      <div id="question-text"></div>
+      <button id="btn-reveal" onclick="revealAnswer(false)">
+        REVEAL ANSWER
+      </button>
+      <div id="answer-section" class="hidden">
+        <h1 id="answer-text" style="color: red; font-size: 3rem"></h1>
+        <button id="btn-win" onclick="showPage('page-chest')">
+          CHOOSE A CHEST
+        </button>
+        <button id="btn-next" class="hidden" onclick="checkGameOver()">
+          NEXT QUESTION
+        </button>
+      </div>
+      <br /><button class="btn-quit" onclick="quitGame()">QUIT GAME</button>
+    </div>
+
+    <div id="page-chest" class="page hidden">
+      <h2>CHOOSE A CHEST</h2>
+      <div class="chest-grid">
+        <button
+          class="chest-btn"
+          style="background-image: url(&quot;assets/red.png&quot;)"
+          onclick="win()"
+        ></button>
+        <button
+          class="chest-btn"
+          style="background-image: url(&quot;assets/blue.png&quot;)"
+          onclick="win()"
+        ></button>
+        <button
+          class="chest-btn"
+          style="background-image: url(&quot;assets/yellow.png&quot;)"
+          onclick="win()"
+        ></button>
+        <button
+          class="chest-btn"
+          style="background-image: url(&quot;assets/green.png&quot;)"
+          onclick="win()"
+        ></button>
+      </div>
+    </div>
+
+    <div id="page-reward" class="page hidden">
+      <h2 id="win-text" style="font-size: 2.5rem">YOU WON!</h2>
+      <div
+        id="win-icon"
+        style="
+          width: 200px;
+          height: 200px;
+          background-size: contain;
+          background-repeat: no-repeat;
+          margin: 0 auto;
+        "
+      ></div>
+      <p id="reward-desc" style="font-size: 1.5rem; margin: 20px"></p>
+      <button onclick="checkGameOver()">NEXT QUESTION</button>
+    </div>
+
+    <div id="page-end" class="page hidden">
+      <h1 id="end-title" style="font-size: 3rem">GAME OVER</h1>
+      <p id="end-msg">Thanks for playing!</p>
+      <button onclick="showPage('page-start')">RESTART</button>
+    </div>
+
+    <script>
+      // Audio Setup
+      const bgMusic = new Audio("assets/bg_music.mp3");
+      const chestSound = new Audio("assets/chest_sound.mp3");
+      const tickSound = new Audio("assets/tick_sound.mp3");
+      const timeoutSound = new Audio("assets/timeout_sound.mp3");
+      // const winSound = new Audio("assets/win_sound.mp3");
+      const revealSound = new Audio("assets/reveal_sound.mp3"); // Ensure this file exists
+      bgMusic.loop = true;
+
+      // --- DATA (Keep this inside the script!) ---
+      const questions = [
+        {
+          j: "WHO",
+          qNormal: "①あなたの好きな先生はだれですか。",
+          aNormal: "Who is your favorite teacher?",
+
+          jExtra: "あなたの好きな先生はだれですか。",
+          qExtra: "Who is your favorite teacher?",
+          aExtra: "My favorite teacher is ____.",
+        },
+
+        {
+          j: "WHO",
+          qNormal: "②あなたの親友はだれですか。",
+          aNormal: "Who is your best friend?",
+
+          jExtra: "あなたの親友はだれですか",
+          qExtra: "Who is your best friend?",
+          aExtra: "My best friend is ____.",
+        },
+
+        {
+          j: "WHO",
+          qNormal: "③あなたの好きな歌手はだれですか。",
+          aNormal: "Who is your favorite singer?",
+
+          jExtra: "あなたの好きな歌手はだれですか。",
+          qExtra: "Who is your favorite singer?",
+          aExtra: "My favorite singer is ____.",
+        },
+
+        {
+          j: "WHO",
+          qNormal: "④あなたの好きなユーチューバーはだれですか。",
+          aNormal: "Who is your favorite YouTuber?",
+
+          jExtra: "あなたの好きなユーチューバーはだれですか。",
+          qExtra: "Who is your favorite YouTuber?",
+          aExtra: "My favorite YouTuber is ____.",
+        },
+
+        {
+          j: "WHO",
+          qNormal: "⑤あなたはだれに会いたいですか。",
+          aNormal: "Who do you want to meet?",
+
+          jExtra: "あなたはだれに会いたいですか",
+          qExtra: "Who do you want to meet?",
+          aExtra: "I want to meet ____.",
+        },
+
+        {
+          j: "WHEN",
+          qNormal: "⑥あなたはいつ体育を勉強しますか。",
+          aNormal: "When do you study PE?",
+
+          jExtra: "あなたはいつ体育を勉強しますか。",
+          qExtra: "When do you study PE?",
+          aExtra: "I study PE on ____.",
+        },
+
+        {
+          j: "WHEN",
+          qNormal: "⑦あなたの誕生日はいつですか。",
+          aNormal: "When is your birthday?",
+
+          jExtra: "あなたの誕生日はいつですか。",
+          qExtra: "When is your birthday?",
+          aExtra: "My birthday is on/in ____.",
+        },
+
+        {
+          j: "WHEN",
+          qNormal: "⑧あなたはいつ英語を勉強しますか。",
+          aNormal: "When do you study English?",
+
+          jExtra: "あなたはいつ英語を勉強しますか",
+          qExtra: "When do you study English?",
+          aExtra: "I study English ... ",
+        },
+
+        {
+          j: "WHEN",
+          qNormal: "⑨あなたはいつゲームをしますか。",
+          aNormal: "When do you play games?",
+
+          jExtra: "あなたはいつゲームをしますか",
+          qExtra: "When do you play games?",
+          aExtra: "I play games... ",
+        },
+
+        {
+          j: "WHEN",
+          qNormal: "⑩あなたはいつ映画を見ますか。",
+          aNormal: "When do you watch movies?",
+
+          jExtra: "なたはいつ映画を見ますか",
+          qExtra: "When do you watch movies?",
+          aExtra: "I watch movies... ",
+        },
+
+        {
+          j: "WHERE",
+          qNormal: "⑪あなたはどこに住んでいますか。",
+          aNormal: "Where do you live?",
+
+          jExtra: "あなたはどこに住んでいますか。",
+          qExtra: "Where do you live?",
+          aExtra: "I live in ____.",
+        },
+
+        {
+          j: "WHERE",
+          qNormal: "⑫あなたはどこで昼ご飯を食べますか。",
+          aNormal: "Where do you eat lunch?",
+
+          jExtra: "あなたはどこで昼ご飯を食べますか。",
+          qExtra: "Where do you eat lunch?",
+          aExtra: "I eat lunch at ____.",
+        },
+
+        {
+          j: "WHERE",
+          qNormal: "⑬あなたは放課後どこで遊びますか。",
+          aNormal: "Where do you go shopping?",
+
+          jExtra: "あなたは放課後どこで遊びますか。",
+          qExtra: "Where do you go shopping?",
+          aExtra: "I go shopping at ...",
+        },
+
+        {
+          j: "WHERE",
+          qNormal: "⑭あなたはどこでお菓子を買いますか。",
+          aNormal: "Where do you buy snacks?",
+
+          jExtra: "あなたはどこでお菓子を買いますか。",
+          qExtra: "Where do you buy snacks?",
+          aExtra: "I buy snacks at ____.",
+        },
+
+        {
+          j: "WHERE",
+          qNormal: "⑮あなたはどこに行きいですか。",
+          aNormal: "Where do you want to go?",
+
+          jExtra: "あなたはどこに行きいですか。",
+          qExtra: "Where do you want to go?",
+          aExtra: "I want to go to ____.",
+        },
+
+        {
+          j: "WHAT",
+          qNormal: "⑯あなたの好きな教科は何ですか。",
+          aNormal: "What is your favorite subject?",
+
+          jExtra: "あなたの好きな教科は何ですか。",
+          qExtra: "What is your favorite subject?",
+          aExtra: "My favorite subject is ____.",
+        },
+
+        {
+          j: "WHAT",
+          qNormal: "⑰あなたは放課後何をしますか。",
+          aNormal: "What do you do after school?",
+
+          jExtra: "あなたは放課後何をしますか。",
+          qExtra: "What do you do after school?",
+          aExtra: "I ____ after school.",
+        },
+
+        {
+          j: "WHAT",
+          qNormal: "⑱あなたは朝ご飯に何を食べますか。",
+          aNormal: "What do you have for breakfast?",
+
+          jExtra: "あなたは朝ご飯に何を食べますか。",
+          qExtra: "What do you have for breakfast?",
+          aExtra: "I have ____ for breakfast.",
+        },
+
+        {
+          j: "WHAT",
+          qNormal: "⑲あなたはどんなスポーツが好きですか。",
+          aNormal: "What sports do you like?",
+
+          jExtra: "あなたはどんなスポーツが好きですか。",
+          qExtra: "What sports do you like?",
+          aExtra: "I like ____.",
+        },
+
+        {
+          j: "WHAT",
+          qNormal: "⑳あなたは誕生日に何が欲しいですか。",
+          aNormal: "What do you want for your birthday?",
+
+          jExtra: "あなたは誕生日に何が欲しいですか。",
+          qExtra: "What do you want for your birthday?",
+          aExtra: "I want ____ for my birthday.",
+        },
+
+        {
+          j: "HOW",
+          qNormal: "㉑あなたはどのように学校へ行きますか。",
+          aNormal: "How do you go to school?",
+
+          jExtra: "あなたはどのように学校へ行きますか。。",
+          qExtra: "How do you go to school?",
+          aExtra: "I go to school by ____.",
+        },
+
+        {
+          j: "HOW",
+          qNormal: "㉒あなたはどのようにつくばへ行きますか。",
+          aNormal: "How do you go to Tsukuba?",
+
+          jExtra: "あなたはどのようにつくばへ行きますか。",
+          qExtra: "How do you go to Tsukuba?",
+          aExtra: "I go to Tsukuba by ____.",
+        },
+
+        // ... dagdagan ang lahat ng items gamit ang pattern na ito
+      ];
+
+      const rewards = {
+        ROW: {
+          img: "row.png",
+          desc: "All row sits down<br>(横の列の全員が座る)",
+        },
+        LINE: {
+          img: "line.png",
+          desc: "All column sits down<br>(縦の列の全員が座る)",
+        },
+        "CRISS CROSS": {
+          img: "crisscross.png",
+          desc: "Diagonal sits<br>(横と縦の列の全員が座れる)",
+        },
+        "ONLY ME": { img: "onlyme.png", desc: "You sit<br>(あなただけ座る)" },
+        BOYS: {
+          img: "boys.png",
+          desc: "All boys sit down and all girls stand up<br>(男の子全員が座り、女の子全員が立つ)",
+        },
+        GIRLS: {
+          img: "girls.png",
+          desc: "All girls sit down and all boys stand up<br>(女の子全員が座り、男の子全員が立つ)",
+        },
+        FREE: {
+          img: "free.png",
+          desc: "CHOOSE WHO YOU WANT TO SIT<br>(座りたい人を選んでください。)",
+        },
+        "JANKEN BATTLE": {
+          img: "janken.jpg",
+          desc: "Play rock, scissors, paper. You and other who wins or is draw, sit down. <br>(じゃんけんをします。あなたに勝った人か、あいこの人は座ることができます。)",
+        },
+      };
+
+      let timer,
+        timeLeft = 60,
+        currentQCount = 1,
+        totalQuestions = 20,
+        currentMode = "normal",
+        currentPool = [];
+
+      function stopAllSounds() {
+        [bgMusic, chestSound, tickSound, timeoutSound].forEach((s) => {
+          s.pause();
+          s.currentTime = 0;
+        });
+      }
+
+      function initGame(mode, num) {
+        currentMode = mode;
+        totalQuestions = num;
+        currentQCount = 1;
+        currentPool = [...questions].sort(() => Math.random() - 0.5);
+        document.getElementById("q-total").innerText = totalQuestions;
+        document.getElementById("q-current").innerText = currentQCount;
+
+        // Start background music on user interaction
+        bgMusic.play().catch((e) => console.log("Music blocked:", e));
+        loadQuestion();
+      }
+
+      function win() {
+        chestSound.play().catch(() => {});
+        const keys = Object.keys(rewards);
+        const randomKey = keys[Math.floor(Math.random() * keys.length)];
+        const reward = rewards[randomKey];
+
+        document.getElementById("win-text").innerText = randomKey;
+        document.getElementById("win-icon").style.backgroundImage =
+          `url('assets/${reward.img}')`;
+        document.getElementById("reward-desc").innerHTML = reward.desc;
+
+        setTimeout(() => winSound.play().catch(() => {}), 500);
+        showPage("page-reward");
+      }
+
+      function quitGame() {
+        stopTimer();
+        stopAllSounds();
+        showPage("page-end");
+      }
+      function loadQuestion() {
+        const rand = currentPool.pop();
+        if (!rand) {
+          currentPool = [...questions].sort(() => Math.random() - 0.5);
+          loadQuestion();
+          return;
+        }
+
+        if (currentMode === "extra") {
+          // Para sa Extra Challenge
+          document.getElementById("japanese-text").innerText = rand.jExtra;
+          document.getElementById("question-text").innerText = rand.qExtra;
+          document.getElementById("answer-text").innerText = rand.aExtra;
+        } else {
+          // Para sa Normal Mode
+          document.getElementById("japanese-text").innerText = rand.j;
+          document.getElementById("question-text").innerText = rand.qNormal;
+          document.getElementById("answer-text").innerText = rand.aNormal;
+        }
+
+        document.getElementById("btn-reveal").classList.remove("hidden");
+        document.getElementById("answer-section").classList.add("hidden");
+      }
+      function startTimer() {
+        timeLeft = 60;
+        document.getElementById("timer-val").innerText = timeLeft;
+        clearInterval(timer);
+        timer = setInterval(() => {
+          timeLeft--;
+          document.getElementById("timer-val").innerText = timeLeft;
+          if (timeLeft <= 0) {
+            clearInterval(timer);
+            timeoutSound.play().catch(() => {});
+            revealAnswer(true);
+          }
+        }, 1000);
+      }
+
+      function stopTimer() {
+        clearInterval(timer);
+      }
+
+      function revealAnswer(isTimeout) {
+        // 1. Stop the music when the reveal happens
+        pauseMusic();
+        // Play the sound only if it's NOT a timeout (player clicked the button)
+        if (!isTimeout) {
+          revealSound.play().catch(() => {});
+        }
+
+        stopTimer();
+        document.getElementById("btn-reveal").classList.add("hidden");
+        document.getElementById("answer-section").classList.remove("hidden");
+
+        const btnWin = document.getElementById("btn-win");
+        const btnNext = document.getElementById("btn-next");
+
+        if (isTimeout) {
+          btnWin.classList.add("hidden");
+          btnNext.classList.remove("hidden");
+        } else {
+          btnWin.classList.remove("hidden");
+          btnNext.classList.add("hidden");
+        }
+      }
+
+      function showPage(pageId) {
+        document
+          .querySelectorAll(".page")
+          .forEach((p) => p.classList.add("hidden"));
+        document.getElementById(pageId).classList.remove("hidden");
+        if (pageId === "page-quiz") startTimer();
+      }
+
+      function checkGameOver() {
+        if (currentQCount >= totalQuestions) {
+          quitGame();
+        } else {
+          currentQCount++;
+          document.getElementById("q-current").innerText = currentQCount;
+          loadQuestion();
+
+          // Resume the music when the next question starts
+          bgMusic.play().catch(() => {});
+
+          showPage("page-quiz");
+        }
+      }
+      function pauseMusic() {
+        bgMusic.pause();
+      }
+
+      function resumeMusic() {
+        // Only resume if you have a way to track the game is still active
+        bgMusic.play().catch(() => {});
+      }
+    </script>
+  </body>
+</html>
